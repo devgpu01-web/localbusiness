@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}{% block title %}Checkout{% endblock %}{% block content %}
+<div class="head"><div><h1>{% if s.status == 'closed' %}Paid · {% else %}Checkout · {% endif %}{{ s.station.code }}</h1><p class="sub">{{ s.players }} player{{ s.players|pluralize }} · started {{ s.started_at|time:"h:i A" }} · {{ s.billed_minutes }} min at ₹{{ s.hourly_rate }}/hr{% if s.wallet %} · {{ s.wallet.display }}{% endif %}</p></div>
+<a class="chip" href="{% url 'stations' %}">Back to stations</a></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;max-width:960px">
+<div class="panel"><h2 style="margin-bottom:8px">Bill</h2><table class="num"><tr><td>Gaming time</td><td style="text-align:right">₹{{ s.time_charge }}</td></tr>
+{% for x in s.snacks.all %}<tr><td>{{ x.item.name }} × {{ x.qty }}</td><td style="text-align:right">₹{% widthratio x.qty 1 x.item.price %}</td></tr>{% empty %}<tr><td class="muted">No snacks added</td><td></td></tr>{% endfor %}
+{% if s.discount %}<tr><td>Discount</td><td style="text-align:right;color:var(--ok)">− ₹{{ s.discount }}</td></tr>{% endif %}
+<tr><th>Total</th><th style="text-align:right;font-size:22px">₹{{ s.total }}</th></tr></table>
+{% if s.status == 'running' %}<details><summary>Owner adjustments (minutes or discount)</summary><form method="post" action="{% url 'adjust' s.pk %}" style="display:grid;gap:10px">{% csrf_token %}
+<div class="row"><input name="minutes" placeholder="Billed minutes" inputmode="numeric"><input name="discount" placeholder="Discount ₹" inputmode="decimal"></div>
+<input name="reason" placeholder="Reason (required)" required>{% if not user.is_superuser %}<input name="pin" type="password" inputmode="numeric" maxlength="4" placeholder="Owner PIN" autocomplete="off" required>{% endif %}
+<button>Apply and log</button></form></details>{% endif %}</div>
+<div class="panel">{% if s.status == 'running' %}<h2 style="margin-bottom:12px">Payment</h2>
+<div class="row" style="margin-bottom:12px"><button type="button" onclick="q('cash')">All cash</button><button type="button" onclick="q('upi')">All UPI</button>{% if wallet_cap %}<button type="button" onclick="q('wallet')">Use wallet ({{ s.wallet.minutes }} min)</button>{% endif %}</div>
+<form method="post" style="display:grid;gap:12px">{% csrf_token %}
+<div class="field"><label>Cash (₹)</label><input name="cash" id="cash" placeholder="0" inputmode="decimal"></div>
+<div class="field"><label>UPI (₹)</label><input name="upi" id="upi" placeholder="0" inputmode="decimal"></div>
+{% if s.wallet %}<div class="field"><label>Wallet minutes</label><input name="wallet_min" id="wallet" placeholder="0" inputmode="numeric"></div>{% endif %}
+<button class="primary">Settle ₹{{ s.total }}</button></form>
+<script>const T={{ s.total }},R={{ s.hourly_rate }},C={{ wallet_cap }};function q(k){['cash','upi','wallet'].forEach(i=>{const e=document.getElementById(i);if(e)e.value=''});
+if(k==='wallet'){document.getElementById('wallet').value=C;const left=Math.max(0,T-R*C/60);document.getElementById('cash').value=left.toFixed(2)}else document.getElementById(k).value=T}</script>
+{% else %}<h2>{% if s.status == 'closed' %}Settled{% else %}Cancelled{% endif %}</h2>
+{% if s.wallet %}<p class="sub" style="margin-bottom:12px">Send a receipt or a thank-you so they come back.</p><div style="display:grid;gap:8px"><a class="btn" href="{{ wa_receipt }}" target="_blank">Send receipt on WhatsApp</a><a class="btn" style="background:var(--raise);color:var(--ink)" href="{{ wa_thanks }}" target="_blank">Send thank-you message</a></div>
+{% elif s.status == 'closed' %}<p class="sub" style="margin-bottom:12px">Save this gamer so you can reach out later.</p>
+<form method="post" style="display:grid;gap:10px">{% csrf_token %}<input type="hidden" name="act" value="attach"><input name="name" placeholder="Name"><input name="phone" placeholder="10-digit mobile" inputmode="numeric" maxlength="10" required><button class="primary">Save gamer</button></form>{% endif %}{% endif %}</div></div>{% endblock %}

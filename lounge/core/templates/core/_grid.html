@@ -1,0 +1,26 @@
+<div class="stats">
+<div class="panel stat ok"><span class="muted">Free now</span><b class="num">{{ stats.free }}</b></div>
+<div class="panel stat run"><span class="muted">Running</span><b class="num" id="n-run">{{ stats.running }}</b></div>
+<div class="panel stat soon"><span class="muted">Ending soon</span><b class="num" id="n-soon">0</b></div>
+<div class="panel stat up"><span class="muted">Time up</span><b class="num" id="n-up">0</b></div></div>
+{% for z in zones %}{% if z.stations %}<div class="zone"><svg class="i"><use href="#i-{% if z.kind == 'PS5' %}pad{% elif z.kind == 'PC' %}pc{% elif z.kind == 'VR' %}vr{% else %}tri{% endif %}"/></svg><h2>{{ z.label }}</h2><span class="muted">{{ z.stations|length }} stations</span></div><div class="grid">
+{% for s in z.stations %}{% with c=s.cur %}
+<div class="card {% if c %}run{% else %}avail{% endif %}" {% if c %}data-timer data-start="{{ c.started_at.isoformat }}"{% if c.expected_end_at %} data-end="{{ c.expected_end_at.isoformat }}"{% endif %}{% endif %}>
+<div class="top2"><strong>{{ s.code }}</strong><span class="state">{% if c %}Running{% else %}Available{% endif %}</span></div>
+{% if c %}
+<div class="live"><svg class="ring" viewBox="0 0 56 56"><circle class="bg" cx="28" cy="28" r="24"/><circle class="fg" cx="28" cy="28" r="24" stroke-dashoffset="0"/></svg>
+<div><div class="timer" data-readout>--:--:--</div><div class="muted">{% if c.mode == 'FIXED' %}Time left{% else %}Stopwatch · time played{% endif %}</div></div></div>
+<div class="meta"><span>{{ c.players }} player{{ c.players|pluralize }}</span><span>₹{{ c.hourly_rate }}/hr</span><span>Started {{ c.started_at|time:"h:i A" }}</span>{% if c.wallet %}<span>Wallet {{ c.wallet.minutes }} min</span>{% endif %}</div>
+<div class="tab"><div><span class="muted">Gaming so far</span><span class="num">₹{{ c.time_charge }}</span></div>
+{% for x in c.snacks.all %}<div><span>{{ x.item.name }} × {{ x.qty }}</span><span class="num">₹{% widthratio x.qty 1 x.item.price %}</span></div>{% endfor %}
+<div><strong>Running total</strong><strong class="num">₹{{ c.total }}</strong></div></div>
+{% if c.mode == 'FIXED' %}<div class="row"><button hx-post="{% url 'extend' c.pk %}" hx-vals='{"m":"30"}' hx-target="#grid">+30 min</button><button hx-post="{% url 'extend' c.pk %}" hx-vals='{"m":"60"}' hx-target="#grid">+1 hr</button></div>{% endif %}
+<form class="row" hx-post="{% url 'snack' c.pk %}" hx-target="#grid" hx-on::after-request="toast('Snack added')"><select name="item" style="flex:3;min-width:0">{% for i in snacks %}<option value="{{ i.pk }}">{{ i.name }} · ₹{{ i.price }}</option>{% endfor %}</select><input name="qty" type="number" value="1" min="1" max="20" aria-label="Quantity" style="flex:1;min-width:56px"><button>Add</button></form>
+<div class="row"><a class="btn" href="{% url 'checkout' c.pk %}">Checkout</a><button class="danger" onclick="askPin('{% url 'cancel' c.pk %}')">Cancel</button></div>
+{% else %}
+<form hx-post="{% url 'start' s.pk %}" hx-target="#grid" hx-on::after-request="toast('{{ s.code }} started')" style="display:grid;gap:12px">
+<div class="field"><label>Players (sets the hourly rate)</label><div class="seg">{% for p, r in z.rates.items %}<label><input type="radio" name="players" value="{{ p }}" {% if forloop.first %}checked{% endif %}><span>{{ p }}P<small class="muted">&nbsp;₹{{ r|floatformat:"0" }}</small></span></label>{% endfor %}</div></div>
+<div class="field"><label>Mode and length</label><div class="row"><select name="mode"><option value="FIXED">Fixed time</option><option value="OPEN">Open stopwatch</option></select><select name="minutes"><option value="30">30 min</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option></select></div></div>
+<div class="field"><label>Gamer (saves their details for follow-up)</label><div class="row"><input name="phone" list="gamers" placeholder="Mobile number" inputmode="numeric" maxlength="10" autocomplete="off"><input name="name" placeholder="Name"></div></div>
+<button class="primary">Start {{ s.code }}</button></form>{% endif %}
+</div>{% endwith %}{% endfor %}</div>{% endif %}{% endfor %}

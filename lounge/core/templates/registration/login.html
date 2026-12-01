@@ -1,0 +1,7 @@
+{% extends "core/base.html" %}{% block title %}Sign in{% endblock %}{% block content %}
+<form method="post" class="panel" style="max-width:380px;margin:12vh auto;display:grid;gap:14px">{% csrf_token %}
+<div><h1>Lobby</h1><p class="sub">Sign in to run the counter.</p></div>
+{% for e in form.non_field_errors %}<div class="pill off" style="border-radius:10px;white-space:normal">{{ e }}</div>{% endfor %}
+<div class="field"><label>Username</label><input name="username" autocomplete="username" autofocus required></div>
+<div class="field"><label>Password</label><input name="password" type="password" autocomplete="current-password" required></div>
+<button class="primary">Sign in</button></form>{% endblock %}

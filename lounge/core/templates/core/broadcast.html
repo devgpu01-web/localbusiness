@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}{% block title %}Broadcast{% endblock %}{% block content %}
+<div class="head"><div><h1>Broadcast</h1><p class="sub">Choose a message and a group, then tap Send for each gamer. Only gamers who agreed to offers appear.</p></div></div>
+<form method="get" class="panel sect" style="display:grid;gap:12px"><div class="inline">
+<a class="chip {% if key == 'tournament' and not custom %}on{% endif %}" href="?t=tournament">Tournament</a><a class="chip {% if key == 'offpeak' and not custom %}on{% endif %}" href="?t=offpeak">Off-peak deal</a>
+<select name="tag" style="flex:0 0 200px"><option value="">Everyone</option>{% for t in tags %}<option>{{ t }}</option>{% endfor %}</select></div>
+<textarea name="msg" placeholder="Or write your own. Use {name} to add their first name.">{{ custom }}</textarea><button class="primary">Preview and list</button></form>
+<div class="panel sect"><span class="muted">Message</span><p style="margin:6px 0 0">{{ preview }}</p></div>
+<div class="panel"><table>{% for g, link in rows %}<tr><td>{{ g.display }}<div class="muted">{{ g.phone }}</div></td><td>{% if g.tag %}<span class="tag">{{ g.tag }}</span>{% endif %}</td><td style="text-align:right"><a class="btn" style="padding:0 16px;min-height:44px" href="{{ link }}" target="_blank">Send on WhatsApp</a></td></tr>
+{% empty %}<tr><td class="empty">No gamers match. Add gamers from the Gamers page.</td></tr>{% endfor %}</table></div>{% endblock %}

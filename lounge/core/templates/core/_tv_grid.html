@@ -1,0 +1,3 @@
+<div class="tvgrid">{% for z in zones %}{% for s in z.stations %}{% with c=s.cur %}
+<div class="tv {% if not c %}avail{% else %}run{% endif %}" {% if c and c.expected_end_at %}data-timer data-end="{{ c.expected_end_at.isoformat }}" data-start="{{ c.started_at.isoformat }}"{% elif c %}data-timer data-start="{{ c.started_at.isoformat }}"{% endif %}>
+<span>{{ s.code }}</span><b class="timer" data-readout data-tv>{% if not c %}FREE NOW{% endif %}</b></div>{% endwith %}{% endfor %}{% endfor %}</div>

@@ -1,0 +1,10 @@
+vendor_private.pem
+*.lic
+.buildvenv/
+build/
+dist/
+installer/
+db.sqlite3
+secret.key
+.clock
+__pycache__/

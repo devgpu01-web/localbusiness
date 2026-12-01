@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}{% block title %}{{ g.display }}{% endblock %}{% block content %}
+<div class="head"><div><h1>{{ g.display }}</h1><p class="sub">{{ g.phone }} · saved {{ g.created_at|date:"d M Y" }}</p></div><a class="chip" href="{% url 'gamers' %}">All gamers</a></div>
+<div class="stats"><div class="panel stat"><span class="muted">Visits</span><b class="num">{{ visits }}</b></div><div class="panel stat"><span class="muted">Spent</span><b class="num">₹{{ spent }}</b></div><div class="panel stat run"><span class="muted">Wallet</span><b class="num">{{ g.minutes }}m</b></div></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+<form method="post" class="panel" style="display:grid;gap:12px">{% csrf_token %}<h2>Details</h2>
+<div class="field"><label>Name</label><input name="name" value="{{ g.name }}"></div><div class="field"><label>Favorite station or game</label><input name="tag" value="{{ g.tag }}"></div>
+<div class="field"><label>Notes</label><textarea name="notes" maxlength="500">{{ g.notes }}</textarea></div>
+<label class="inline"><input type="checkbox" name="marketing_ok" {% if g.marketing_ok %}checked{% endif %} style="flex:0;min-height:auto"> OK to send offers and tournament messages</label><button class="primary">Save</button></form>
+<div class="panel" style="display:grid;gap:8px;align-content:start"><h2>Reach out on WhatsApp</h2>
+<a class="btn" href="{{ links.thanks }}" target="_blank">Thank you for playing</a><a class="btn" style="background:var(--raise);color:var(--ink)" href="{{ links.missyou }}" target="_blank">We miss you</a>
+<a class="btn" style="background:var(--raise);color:var(--ink)" href="{{ links.tournament }}" target="_blank">Weekend tournament</a><a class="btn" style="background:var(--raise);color:var(--ink)" href="{{ links.offpeak }}" target="_blank">Off-peak deal</a></div></div>
+<div class="panel" style="margin-top:16px"><h2 style="margin-bottom:8px">Visit history</h2><table class="num">{% for x in hist %}<tr><td>{{ x.ended_at|date:"d M, h:i A" }}</td><td>{{ x.station.code }}</td><td>{{ x.billed_minutes }} min</td><td style="text-align:right">₹{{ x.total }}</td></tr>
+{% empty %}<tr><td class="empty">No visits yet.</td></tr>{% endfor %}</table></div>{% endblock %}

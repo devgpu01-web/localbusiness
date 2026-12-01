@@ -1,0 +1,10 @@
+{% load static %}<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lobby board</title>
+<script src="{% static 'js/htmx.min.js' %}"></script><style>
+body{margin:0;background:#0A0A0C;color:#F5F5F7;font:400 2vw -apple-system,system-ui,sans-serif;padding:3vw;cursor:none}
+.tvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(22vw,1fr));gap:1.5vw}
+.tv{background:#141417;border:1px solid rgba(255,255,255,.08);border-radius:1.5vw;padding:2vw;display:grid;gap:1vw}
+.tv b{font-size:3.4vw;font-weight:600;font-variant-numeric:tabular-nums}.tv span{color:#8E8E93}
+.avail b{color:#30D158}.run b{color:#0A84FF}.soon b{color:#FF9F0A}.up b{color:#FF453A}.up{animation:p 2s infinite}@keyframes p{50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.up{animation:none}}</style></head><body>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2vw"><b style="font-size:3vw;font-weight:600">Lobby</b><span style="color:#8E8E93">Live station status</span></div><div id="g" hx-get="{% url 'tv_grid' %}" hx-trigger="every 5s" hx-swap="innerHTML">{% include "core/_tv_grid.html" %}</div>
+<script src="{% static 'js/timers.js' %}"></script></body></html>

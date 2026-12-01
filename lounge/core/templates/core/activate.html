@@ -1,0 +1,4 @@
+{% extends "core/base.html" %}{% block title %}Activate{% endblock %}{% block content %}
+<div class="panel" style="max-width:520px;margin:8vh auto;display:grid;gap:14px"><div><h1>Activate Lobby</h1><p class="sub">{{ msg }}</p></div>
+<div class="field"><label>This computer's ID. Send it to your vendor to get a license key.</label><input readonly value="{{ mid }}" onclick="this.select()" class="num"></div>
+<form method="post" style="display:grid;gap:10px">{% csrf_token %}<div class="field"><label>License key</label><textarea name="license" required placeholder="Paste the key here"></textarea></div><button class="primary">Activate</button></form></div>{% endblock %}

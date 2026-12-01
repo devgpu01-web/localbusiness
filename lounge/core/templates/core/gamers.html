@@ -1,0 +1,11 @@
+{% extends "core/base.html" %}{% block title %}Gamers{% endblock %}{% block content %}
+<div class="head"><div><h1>Gamers</h1><p class="sub">{{ total }} saved. Use this list to follow up after a visit.</p></div></div>
+<form method="post" class="panel form sect">{% csrf_token %}
+<div class="field"><label>Mobile</label><input name="phone" required inputmode="numeric" maxlength="10" placeholder="10 digits"></div>
+<div class="field"><label>Name</label><input name="name" placeholder="Name"></div>
+<div class="field"><label>Favorite (e.g. PS5/FIFA)</label><input name="tag" placeholder="Station / game"></div><button class="primary">Add gamer</button></form>
+<form method="get" class="inline sect"><input name="q" value="{{ q }}" placeholder="Search name, number or favorite" style="flex:3"><a class="chip {% if not f %}on{% endif %}" href="?">All</a><a class="chip {% if f == 'lapsed' %}on{% endif %}" href="?f=lapsed">Not seen in 14 days</a><button>Search</button></form>
+<div class="panel" style="overflow-x:auto"><table class="num"><tr class="muted"><th>Gamer</th><th>Favorite</th><th>Visits</th><th>Last visit</th><th>Balance</th><th></th></tr>
+{% for g, link in rows %}<tr><td><a href="{% url 'gamer' g.pk %}" style="color:var(--ink)">{{ g.display }}</a><div class="muted">{{ g.phone }}</div></td><td>{% if g.tag %}<span class="tag">{{ g.tag }}</span>{% endif %}</td><td>{{ g.visits }}</td><td>{{ g.last|date:"d M"|default:"—" }}</td><td>{{ g.minutes }} min</td>
+<td style="text-align:right"><a class="btn" style="padding:0 14px;min-height:44px" href="{{ link }}" target="_blank">WhatsApp</a></td></tr>
+{% empty %}<tr><td colspan="6" class="empty">No gamers found. Add one above, or enter a mobile number when starting a session.</td></tr>{% endfor %}</table></div>{% endblock %}

@@ -1,0 +1,25 @@
+from django.urls import path
+from . import views as v
+urlpatterns = [
+    path("", v.home),
+    path("stations/", v.stations, name="stations"),
+    path("stations/grid/", v.grid, name="grid"),
+    path("stations/<int:pk>/start/", v.start, name="start"),
+    path("sessions/<int:pk>/extend/", v.extend, name="extend"),
+    path("sessions/<int:pk>/snack/", v.add_snack, name="snack"),
+    path("sessions/<int:pk>/checkout/", v.checkout, name="checkout"),
+    path("sessions/<int:pk>/adjust/", v.adjust, name="adjust"),
+    path("sessions/<int:pk>/cancel/", v.cancel, name="cancel"),
+    path("tv-board/", v.tv, name="tv"),
+    path("tv-board/grid/", v.tv_grid, name="tv_grid"),
+    path("gamers/", v.gamers, name="gamers"),
+    path("gamers/<int:pk>/", v.gamer, name="gamer"),
+    path("wallets/", v.wallets, name="wallets"),
+    path("broadcast/", v.broadcast, name="broadcast"),
+    path("owner/", v.owner, name="owner"),
+    path("owner/manage/", v.manage, name="manage"),
+    path("owner/export/", v.export_xlsx, name="export"),
+    path("setup/", v.setup, name="setup"),
+    path("activate/", v.activate, name="activate"),
+    path("sw.js", v.sw),
+]

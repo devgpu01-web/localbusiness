@@ -1,0 +1,38 @@
+name: Build LobbySetup.exe
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install dependencies
+        run: pip install -r requirements.txt pyinstaller
+      - name: Insert vendor public key
+        shell: pwsh
+        env: { KEY: "${{ secrets.LOBBY_PUBLIC_KEY }}" }
+        run: |
+          if (-not $env:KEY) { throw "Add the LOBBY_PUBLIC_KEY repository secret first" }
+          (Get-Content core/license.py) -replace 'REPLACE_WITH_YOUR_PUBLIC_KEY', $env:KEY | Set-Content core/license.py
+      - name: Download htmx for offline use
+        run: python tools/fetch_htmx.py
+      - name: Create migrations
+        env: { LOBBY_DATA: "${{ runner.temp }}\\builddata" }
+        run: python manage.py makemigrations core
+      - name: Build app
+        run: >
+          pyinstaller --noconfirm --clean --name Lobby --onedir --console --collect-all django
+          --collect-submodules core --collect-submodules config --hidden-import waitress
+          --hidden-import openpyxl --hidden-import cryptography
+          --add-data "core/templates;core/templates" --add-data "core/static;core/static"
+          --add-data "core/migrations;core/migrations" run_lobby.py
+      - name: Build installer
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" lobby.iss
+      - uses: actions/upload-artifact@v4
+        with: { name: LobbySetup, path: installer/LobbySetup.exe }

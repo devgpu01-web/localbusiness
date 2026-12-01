@@ -1,0 +1,7 @@
+{% extends "core/base.html" %}{% block title %}Set up{% endblock %}{% block content %}
+<form method="post" class="panel" style="max-width:400px;margin:8vh auto;display:grid;gap:14px">{% csrf_token %}
+<div><h1>Welcome to Lobby</h1><p class="sub">Create the owner account. The PIN approves cancellations and discounts.</p></div>
+<div class="field"><label>Owner username</label><input name="username" required autocomplete="off"></div>
+<div class="field"><label>Password (8+ characters)</label><input name="password" type="password" required autocomplete="new-password"></div>
+<div class="field"><label>4-digit Owner PIN</label><input name="pin" type="password" inputmode="numeric" maxlength="4" required autocomplete="off"></div>
+<button class="primary">Create owner account</button></form>{% endblock %}

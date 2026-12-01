@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}{% block title %}Packs{% endblock %}{% block content %}
+<div class="head"><div><h1>Prepaid packs</h1><p class="sub">Sell hours to a gamer's mobile number. They can use the balance at checkout.</p></div></div>
+<datalist id="gl">{% for g in gamer_list %}<option value="{{ g.phone }}" label="{{ g.display }}">{% endfor %}</datalist>
+<form method="post" class="panel form sect">{% csrf_token %}
+<div class="field"><label>Mobile</label><input name="phone" list="gl" required inputmode="numeric" maxlength="10" placeholder="10 digits"></div>
+<div class="field"><label>Name (new gamers)</label><input name="name"></div>
+<div class="field"><label>Pack</label><select name="pack">{% for p in packs %}<option value="{{ p.pk }}">{{ p.name }} · {{ p.minutes }} min · ₹{{ p.price }}</option>{% endfor %}</select></div>
+<div class="field"><label>Paid by</label><select name="method"><option value="CASH">Cash</option><option value="UPI">UPI</option></select></div><button class="primary">Sell pack</button></form>
+<div class="panel"><h2 style="margin-bottom:8px">Gamers with balance</h2><table class="num">{% for g in gamers %}<tr><td><a href="{% url 'gamer' g.pk %}" style="color:var(--ink)">{{ g.display }}</a></td><td>{{ g.phone }}</td><td style="text-align:right">{{ g.minutes }} min</td></tr>
+{% empty %}<tr><td class="empty">No balances yet. Sell the first pack above.</td></tr>{% endfor %}</table></div>{% endblock %}
